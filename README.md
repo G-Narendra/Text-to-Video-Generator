@@ -128,6 +128,15 @@ A diffusion-based text-to-video model capable of generating short, coherent vide
 - Cloud deployment (Colab / HF Spaces)  
 - Multi-prompt batch generation  
 
+## Engineering Decisions & Challenges Solved
+
+| Challenge | Decision | Why |
+|---|---|
+| Video generation requires significant GPU memory | Preloaded pipeline with configurable dtype (float16/bfloat16) and VAE slicing | Reduces peak VRAM usage from 16GB+ to ~8GB by processing frames in slices |
+| Long prompts cause the model to lose coherence | Prompt truncation with smart token budgeting — preserves critical keywords at the front | Diffusion models attend most strongly to early tokens; truncating from the end preserves meaning |
+| Generated videos have inconsistent frame rates | Standardized FPS output with configurable interpolation | Consistent frame rate ensures compatibility with standard video players and editing tools |
+| Cold-start time for model loading is 30+ seconds | Preloaded pipeline singleton — loaded once, reused across all generation requests | Users shouldn't wait 30s for the second request; one-time loading cost is acceptable |
+
 ---
 
 ## 👨‍💻 Author
